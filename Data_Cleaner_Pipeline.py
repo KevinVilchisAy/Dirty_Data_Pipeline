@@ -81,6 +81,21 @@ def process_response(row):
         )[:10]
     }
 
+    # Initializing all 52 pair columns for ID and Response Time
+
+    for pair_id in range(1, TOTAL_PAIRS +1):
+        result[f"ID: {pair_id}"] = ""
+        result[f"Response time ID: {pair_id}"] = ""
+
+        response_times = {}
+        words = {}
+        pair_counts = Counter()
+        
+
+
+
+
+
 
 
 
