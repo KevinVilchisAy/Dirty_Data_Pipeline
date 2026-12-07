@@ -21,9 +21,46 @@ MATCHED_IDS = range(1,27)
 MIXED_IDS = range(27,53)
 
 
-print('Hello')
-
 # Required fields from questionaire
+
+QUESTIONNAIRE_FIELDS = [
+
+    "imc",
+    "english",
+    "careless",
+    "age",
+    "gender",
+    "gender_text",
+    "year_school",
+    "year_school_text",
+    "ethnicity",
+    "ethnicity_text",
+    "hispanic"
+
+]
+
+
+# Method to retrieve embedded data field from QUALTRICS
+
+def get_field(row,name):
+
+    return row.get(f"__js_{name}",row.get(name,""))
+
+# Method to calculate average Response Time if the condition is reached
+
+def calculate_average(times,pair_ids):
+
+    values = [times.get(i) for i in pair_ids]
+
+    # In case no response time is given
+
+    if any(value is None for value in values):
+
+        return ""
+
+    return round(mean(values),3)
+
+
 
 
 
