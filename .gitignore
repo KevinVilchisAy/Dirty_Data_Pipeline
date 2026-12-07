@@ -1,0 +1,8 @@
+*.csv
+*.xlsx
+*.zip
+*.txt
+cleaned/
+__pycache__/
+.env
+.DS_Store
