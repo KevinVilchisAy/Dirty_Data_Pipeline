@@ -58,7 +58,30 @@ def calculate_average(times,pair_ids):
 
         return ""
 
+    # Returns the mean of the sum of responses 
+
     return round(mean(values),3)
+
+
+# Method to convert QUALTRICS responses into a wide format
+
+def process_response(row):
+
+    # Extract participant ID and completion date
+
+    result = {
+
+        "SONA ID": get_field(row,"sona_id").strip(),
+        "Date": (
+
+            row.get("EndDate")
+            or row.get("RecordedDate")
+            or row.get("StartDate")
+            or ""
+        )[:10]
+    }
+
+
 
 
 
