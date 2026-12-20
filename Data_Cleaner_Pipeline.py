@@ -13,6 +13,11 @@ TOTAL_PAIRS = 52
 MATCHED_IDS = range(1, 27)
 MIXED_IDS = range(27, 53)
 
+#For Mean Calculations
+POSITIVE_POSITIVE_IDS = range(1, 14)
+NEGATIVE_NEGATIVE_IDS = range(14, 27)
+POSITIVE_NEGATIVE_IDS = range(27, 53)
+
 # Required questionnaire fields
 QUESTIONNAIRE_FIELDS = [
     "imc",
@@ -149,6 +154,36 @@ def process_response(row):
 
     return result
 
+def calculate_overall_pair_mean(responses, pair_ids):
+    """Calculate the mean of all valid RTs belonging to selected pair IDs."""
+    values = []
+
+    for response in responses:
+        for pair_id in pair_ids:
+            value = response.get(f"Response time ID: {pair_id}", "")
+
+            if type(value) in (int, float) and math.isfinite(value):
+                values.append(value)
+
+    if not values:
+        return ""
+
+    return round(mean(values), 3)
+
+
+def calculate_column_mean(responses, column):
+    """Calculate the mean of all valid numeric values in one column."""
+    values = [
+        response[column]
+        for response in responses
+        if type(response.get(column)) in (int, float)
+        and math.isfinite(response[column])
+    ]
+
+    if not values:
+        return ""
+
+    return round(mean(values), 3)
 
 def run_pipeline(input_file):
 
@@ -220,13 +255,54 @@ def run_pipeline(input_file):
     columns.extend(QUESTIONNAIRE_FIELDS)
 
     columns.extend([
-        "Response ID",
-        "Valid pairs",
-        "Pair validation",
-        "Duplicate SONA ID",
-        "Average matched RT (ms)",
-        "Average mixed RT (ms)"
+    "Response ID",
+    "Valid pairs",
+    "Pair validation",
+    "Duplicate SONA ID",
+    "Average matched RT (ms)",
+    "Average mixed RT (ms)",
+    "Summary statistic",
+    "Summary mean (ms)"
+    
     ])
+
+    summary_rows = [
+    {
+        "SONA ID": "SUMMARY",
+        "Summary statistic": "Mean Positive-Positive RT (IDs 1-13)",
+        "Summary mean (ms)": calculate_overall_pair_mean(
+            responses, POSITIVE_POSITIVE_IDS
+        )
+    },
+    {
+        "SONA ID": "SUMMARY",
+        "Summary statistic": "Mean Negative-Negative RT (IDs 14-26)",
+        "Summary mean (ms)": calculate_overall_pair_mean(
+            responses, NEGATIVE_NEGATIVE_IDS
+        )
+    },
+    {
+        "SONA ID": "SUMMARY",
+        "Summary statistic": "Mean Positive-Negative RT (IDs 27-52)",
+        "Summary mean (ms)": calculate_overall_pair_mean(
+            responses, POSITIVE_NEGATIVE_IDS
+        )
+    },
+    {
+        "SONA ID": "SUMMARY",
+        "Summary statistic": "Mean of Average matched RT",
+        "Summary mean (ms)": calculate_column_mean(
+            responses, "Average matched RT (ms)"
+        )
+    },
+    {
+        "SONA ID": "SUMMARY",
+        "Summary statistic": "Mean of Average mixed RT",
+        "Summary mean (ms)": calculate_column_mean(
+            responses, "Average mixed RT (ms)"
+        )
+    }
+]
 
     # Export cleaned data without overwriting existing files
     with output_path.open(
@@ -236,6 +312,7 @@ def run_pipeline(input_file):
         writer = csv.DictWriter(file, fieldnames=columns)
         writer.writeheader()
         writer.writerows(responses)
+        writer.writerows(summary_rows)
 
     # Print pipeline summary
     complete = sum(
