@@ -71,7 +71,7 @@ The `ID` column contains the word selected by the participant.
 
 Example:
 
-| SONA ID | Date | ID: 0 | Response time ID: 1 |
+| SONA ID | Date | ID: 0 | Response time ID: 0 |
 |---|---|---|---:|
 | 12345 | 2026-11-05 | Example | 1250 |
 
